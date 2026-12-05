@@ -315,3 +315,38 @@
   .room-code, .status { display: none; }
   .topbar .btn-quiet { padding: 0 8px; }
 }
+
+@media (max-width: 640px) {
+  .topbar { padding: 0 10px; gap: 6px; }
+  .board-name { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+  .topbar-right { gap: 4px; }
+  .workspace { grid-template-columns: 1fr; }
+  .rail {
+    position: fixed;
+    left: 50%;
+    bottom: 12px;
+    transform: translateX(-50%);
+    flex-direction: row;
+    width: auto;
+    max-width: calc(100vw - 24px);
+    overflow-x: auto;
+    padding: 6px 8px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-md);
+    z-index: 30;
+  }
+  .rail-sep { width: 1px; height: 24px; margin: 0 2px; }
+  .zoom { bottom: 72px; left: 12px; }
+  .aipanel {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 65vh;
+    border-left: none;
+    border-top: 1px solid var(--border);
+    border-radius: 16px 16px 0 0;
+  }
+}
