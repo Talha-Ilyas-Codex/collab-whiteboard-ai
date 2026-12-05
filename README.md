@@ -46,37 +46,24 @@ server/demo.js               no-API-key fallback
 
 Boards are saved on the server in `server/data/` (one file per room).
 
-## Build phases and git workflow
+## Architecture and project phases
 
-One-time setup:
+The board uses Yjs CRDT documents over `y-websocket`. A CRDT lets concurrent edits merge deterministically without a custom conflict-resolution protocol; Yjs awareness carries transient names, colors, cursors, and selections. The Node service hosts the long-lived WebSocket connection and persists each room's encoded document. The Vercel function hosts the AI HTTP endpoints; Groq credentials stay on the server.
 
-```bash
-git init
-git branch -M main
-git remote add origin https://github.com/<you>/<repo>.git
-```
+The implementation covers the project phases: whiteboard tools and rooms; Yjs sync, awareness, undo/redo, and document persistence; server-side AI clustering, flowchart, plan, validation, throttling, fallback mode, and text completion; plus SVG/PNG/JSON export and responsive UI. `server/ai-api.test.js` exercises the Vercel AI route and demo behavior.
 
-After each phase:
+Run the project checks before committing:
 
 ```bash
-git add .
-git commit -m "Phase N: <name>"
-git tag phase-N
-git push origin main --tags
+npm run typecheck
+npm test
+npm run build
 ```
 
-| Phase | Name | Main files |
-| --- | --- | --- |
-| 1 | Foundation and light UI shell | root `package.json`, `client/index.html`, `styles/`, `pages/Landing.tsx`, `lib/router.ts`, `lib/rooms.ts`, `lib/user.ts`, `components/TopBar.tsx`, `Toolbar.tsx`, `server/index.js` (health) |
-| 2 | Local whiteboard engine | `lib/types.ts`, `lib/items.ts`, `lib/geometry.ts`, `components/Canvas.tsx`, `TextEditor.tsx`, `ContextBar.tsx` |
-| 3 | Real-time collaboration | `lib/board.ts`, Yjs WebSocket part of `server/index.js`, peer cursors in `Canvas.tsx` |
-| 4 | Secure AI backend and serializer | `server/ai.js`, `lib/serialize.ts`, `lib/ai.ts` |
-| 5 | AI clustering and apply flow | `components/AiPanel.tsx`, `lib/apply.ts` (`applyCluster`) |
-| 6 | Flowchart, plan, autocomplete | `applyFlow`, `applyPlan`, `server/demo.js`, `/api/ai/complete`, Tab autocomplete in `TextEditor.tsx` |
-| 7 | Persistence, export, polish | persistence in `server/index.js`, `lib/export.ts`, README |
+Use the requested phase branch/commit workflow for future work, for example `git checkout -b phase-N`, `git commit -m "feat: phase N - description"`, then push the branch and open a pull request. Never commit `.env` files or provider keys.
 
 ## Deploying
 
-- Vercel builds the client from the repository root using `vercel.json`. AI and `/api/health` are served by `api/[...route].js`, so set `GROQ_API_KEY` in the Vercel project environment variables (Production, and Preview if needed). Leave `VITE_API_URL` unset to call these same-domain routes. Never expose `GROQ_API_KEY` in a `VITE_` variable.
-- The Node server must still run separately on a host that supports persistent WebSockets (for example, Render, Railway, or Fly.io); Vercel functions do not provide the persistent Yjs WebSocket connection used by the board. Set `VITE_WS_URL` to that server's secure WebSocket URL (`wss://...`) in Vercel and redeploy. Set `CLIENT_ORIGIN` to your Vercel site origin on the WebSocket server. `VITE_API_URL` can optionally point to this server instead if you prefer to serve AI from it. Set `DATA_DIR` on the server host if you want board persistence.
+- Vercel builds the client from the repository root using `vercel.json`. AI and `/api/health` are served by `api/[...route].js`; set `GROQ_API_KEY` in Vercel's project environment variables (Production and Preview as needed). Leave `VITE_API_URL` unset to call these same-domain routes. Never expose `GROQ_API_KEY` in a `VITE_` variable.
+- Deploy the WebSocket server separately. `render.yaml` provisions a Render service with a persistent data disk. Set `CLIENT_ORIGIN` to `https://collab-whiteboard-ai.vercel.app` and set the optional `GROQ_API_KEY` there only if serving AI from the Node server too. After Render gives you a service hostname, set Vercel's build-time `VITE_WS_URL` to `wss://<render-hostname>` and redeploy. Vercel functions do not host the persistent Yjs WebSocket connection.
 - For local development, the client proxies `/api` to port 4000 and the board connects to the WebSocket server on port 4000. If the server uses another port, update the Vite proxy or configure `VITE_API_URL` and `VITE_WS_URL` accordingly.

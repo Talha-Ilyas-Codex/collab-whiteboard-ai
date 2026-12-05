@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: inkboard-server
+    runtime: node
+    buildCommand: npm install
+    startCommand: npm start -w server
+    healthCheckPath: /api/health
+    disk:
+      name: inkboard-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATA_DIR
+        value: /var/data
+      - key: CLIENT_ORIGIN
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false

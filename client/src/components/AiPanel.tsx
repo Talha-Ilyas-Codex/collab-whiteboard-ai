@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { BoardApi } from "../lib/board";
-import { fetchHealth, runAi, type AiMode } from "../lib/ai";
+import { fetchHealth, runAi, type AiMode, type AiResponse } from "../lib/ai";
 import { applyCluster, applyFlow, applyPlan } from "../lib/apply";
 import { MIN_NOTES, serializeBoard } from "../lib/serialize";
 import { Icon } from "./Icon";
@@ -21,6 +21,7 @@ export function AiPanel({ board, selection, onApplied }: Props) {
   const [health, setHealth] = useState<{ ok: boolean; aiConfigured: boolean } | null>(null);
   const [instructions, setInstructions] = useState("");
   const [busy, setBusy] = useState<AiMode | null>(null);
+  const [preview, setPreview] = useState<{ response: AiResponse; data: ReturnType<typeof serializeBoard> } | null>(null);
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
   const abort = useRef<AbortController | null>(null);
 
@@ -46,26 +47,33 @@ export function AiPanel({ board, selection, onApplied }: Props) {
     abort.current = ctrl;
     try {
       const res = await runAi(mode, data, instructions, ctrl.signal);
-      let ids: string[] = [];
-      let summary = "";
-      if (res.mode === "cluster") {
-        const scopeItems = board.items.filter((i) => data.nodes.some((n) => n.id === i.id));
-        ids = applyCluster(board, res.result, scopeItems);
-        summary = `Grouped ${data.nodes.length} notes into ${res.result.clusters.length} clusters.`;
-      } else if (res.mode === "flowchart") {
-        ids = applyFlow(board, res.result);
-        summary = `Drew a flowchart with ${res.result.nodes.length} steps.`;
-      } else {
-        ids = applyPlan(board, res.result);
-        summary = `Built a plan with ${res.result.phases.length} phases.`;
-      }
-      onApplied(ids);
-      setMessage({ kind: "ok", text: `${summary} Press Ctrl+Z to undo.${res.source === "demo" ? " (Demo mode result.)" : ""}` });
+      setPreview({ response: res, data });
     } catch (err) {
       if ((err as Error).name !== "AbortError") setMessage({ kind: "error", text: (err as Error).message });
     } finally {
       setBusy(null);
     }
+  };
+
+  const applyPreview = () => {
+    if (!preview) return;
+    const { response: res, data: previewData } = preview;
+    let ids: string[] = [];
+    let summary = "";
+    if (res.mode === "cluster") {
+      const scopeItems = board.items.filter((i) => previewData.nodes.some((n) => n.id === i.id));
+      ids = applyCluster(board, res.result, scopeItems);
+      summary = `Grouped ${previewData.nodes.length} notes into ${res.result.clusters.length} clusters.`;
+    } else if (res.mode === "flowchart") {
+      ids = applyFlow(board, res.result);
+      summary = `Drew a flowchart with ${res.result.nodes.length} steps.`;
+    } else {
+      ids = applyPlan(board, res.result);
+      summary = `Built a plan with ${res.result.phases.length} phases.`;
+    }
+    onApplied(ids);
+    setPreview(null);
+    setMessage({ kind: "ok", text: `${summary} Press Ctrl+Z to undo.${res.source === "demo" ? " (Demo mode result.)" : ""}` });
   };
 
   return (
@@ -102,6 +110,25 @@ export function AiPanel({ board, selection, onApplied }: Props) {
           </button>
         ))}
       </div>
+
+      {preview && (
+        <section className="ai-preview" aria-label="AI result preview">
+          <strong>Preview before applying</strong>
+          {preview.response.mode === "cluster" && preview.response.result.clusters.map((c) => (
+            <p key={c.title}><b>{c.title}</b> · {c.itemIds.length} notes</p>
+          ))}
+          {preview.response.mode === "flowchart" && (
+            <p>{preview.response.result.nodes.length} nodes · {preview.response.result.edges.length} connections</p>
+          )}
+          {preview.response.mode === "plan" && preview.response.result.phases.map((p) => (
+            <p key={p.title}><b>{p.title}</b> · {p.tasks.length} tasks</p>
+          ))}
+          <div className="ai-preview-actions">
+            <button className="btn btn-primary" onClick={applyPreview}>Apply to board</button>
+            <button className="btn btn-secondary" onClick={() => setPreview(null)}>Discard</button>
+          </div>
+        </section>
+      )}
 
       {!enough && <p className="note-muted">Add at least {MIN_NOTES} notes with text to use AI.</p>}
       {message && (
