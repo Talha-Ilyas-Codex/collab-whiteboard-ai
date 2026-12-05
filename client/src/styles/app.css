@@ -322,13 +322,13 @@
   .landing-card { padding: 18px; }
   .topbar { padding: 0 10px; gap: 6px; }
   .topbar-left { min-width: 0; flex: 1; overflow: hidden; }
-  .board-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+  .board-name { display: none; }
   .topbar-right { gap: 4px; flex-shrink: 0; }
   .topbar .btn { padding: 0 8px; font-size: 12px; height: 32px; }
   .avatars { display: none; }
   .workspace { grid-template-columns: 1fr; }
   .contextbar { max-width: calc(100vw - 24px); flex-wrap: wrap; justify-content: center; }
-  .rail {
+  .toolbar {
     position: fixed;
     left: 50%;
     bottom: 12px;
@@ -343,7 +343,7 @@
     box-shadow: var(--shadow-md);
     z-index: 30;
   }
-  .rail-sep { width: 1px; height: 24px; margin: 0 2px; }
+  .toolbar-sep { width: 1px; height: 24px; margin: 0 2px; }
   .zoom { bottom: 72px; left: 12px; }
   .aipanel {
     top: auto;
