@@ -233,7 +233,7 @@ export function Canvas({ board, tool, setTool, selection, setSelection, stickyCo
       setDraft({ kind: "pen", points: [p.x, p.y] });
     } else if (tool === "eraser") {
       gesture.current = { kind: "eraser" };
-      const hit = hitTest(board.items, p);
+      const hit = hitTest(board.items, p, viewRef.current.scale);
       if (hit) board.remove([hit.id]);
     } else if (tool === "rect" || tool === "ellipse") {
       gesture.current = { kind: "shape", start: p };
@@ -265,7 +265,7 @@ export function Canvas({ board, tool, setTool, selection, setSelection, stickyCo
     const g = gesture.current;
     if (!g) return;
     if (g.kind === "eraser") {
-      const hit = hitTest(board.items, p);
+      const hit = hitTest(board.items, p, viewRef.current.scale);
       if (hit) board.remove([hit.id]);
       return;
     }
