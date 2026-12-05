@@ -1,4 +1,4 @@
-export type Tool = "select" | "hand" | "pen" | "rect" | "ellipse" | "arrow" | "text" | "sticky";
+export type Tool = "select" | "hand" | "pen" | "eraser" | "rect" | "ellipse" | "arrow" | "text" | "sticky";
 export type ItemType = "sticky" | "rect" | "ellipse" | "diamond" | "arrow" | "text" | "pen" | "frame";
 
 export interface Point {

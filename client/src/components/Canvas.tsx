@@ -16,6 +16,7 @@ type Gesture =
   | { kind: "arrowEnd"; which: "start" | "end"; orig: Item }
   | { kind: "marquee"; start: Point; base: string[] }
   | { kind: "pen"; points: number[] }
+  | { kind: "eraser" }
   | { kind: "shape"; start: Point }
   | { kind: "arrow"; start: Point };
 
@@ -230,6 +231,10 @@ export function Canvas({ board, tool, setTool, selection, setSelection, stickyCo
     if (tool === "pen") {
       gesture.current = { kind: "pen", points: [p.x, p.y] };
       setDraft({ kind: "pen", points: [p.x, p.y] });
+    } else if (tool === "eraser") {
+      gesture.current = { kind: "eraser" };
+      const hit = hitTest(board.items, p);
+      if (hit) board.remove([hit.id]);
     } else if (tool === "rect" || tool === "ellipse") {
       gesture.current = { kind: "shape", start: p };
       setDraft({ kind: "shape", a: p, b: p });
@@ -259,6 +264,11 @@ export function Canvas({ board, tool, setTool, selection, setSelection, stickyCo
     }
     const g = gesture.current;
     if (!g) return;
+    if (g.kind === "eraser") {
+      const hit = hitTest(board.items, p);
+      if (hit) board.remove([hit.id]);
+      return;
+    }
 
     switch (g.kind) {
       case "pan":

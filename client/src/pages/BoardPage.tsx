@@ -24,7 +24,7 @@ export function BoardPage({ code, user, onLeave }: Props) {
   const [selection, setSelection] = useState<string[]>([]);
   const [stickyColor, setStickyColor] = useState(STICKY_COLORS[0]);
   const [strokeColor, setStrokeColor] = useState(STROKE_COLORS[0]);
-  const [aiOpen, setAiOpen] = useState(true);
+  const [aiOpen, setAiOpen] = useState(() => window.innerWidth > 768);
   const [toast, setToast] = useState("");
   const [fitSignal, setFitSignal] = useState(0);
 

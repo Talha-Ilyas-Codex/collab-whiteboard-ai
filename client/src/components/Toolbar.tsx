@@ -5,6 +5,7 @@ export const TOOLS: { tool: Tool; label: string; key: string }[] = [
   { tool: "select", label: "Select", key: "V" },
   { tool: "hand", label: "Pan", key: "H" },
   { tool: "pen", label: "Pen", key: "P" },
+  { tool: "eraser", label: "Eraser", key: "E" },
   { tool: "sticky", label: "Sticky note", key: "N" },
   { tool: "text", label: "Text", key: "T" },
   { tool: "rect", label: "Rectangle", key: "R" },
