@@ -317,10 +317,15 @@
 }
 
 @media (max-width: 640px) {
+  .landing { padding: 20px 16px; gap: 24px; }
+  .landing h1 { font-size: 28px; }
+  .landing-card { padding: 18px; }
   .topbar { padding: 0 10px; gap: 6px; }
   .board-name { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
   .topbar-right { gap: 4px; }
+  .avatars { display: none; }
   .workspace { grid-template-columns: 1fr; }
+  .contextbar { max-width: calc(100vw - 24px); flex-wrap: wrap; justify-content: center; }
   .rail {
     position: fixed;
     left: 50%;
