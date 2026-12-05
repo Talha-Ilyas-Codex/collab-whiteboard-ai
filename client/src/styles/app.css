@@ -316,13 +316,15 @@
   .topbar .btn-quiet { padding: 0 8px; }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .landing { padding: 20px 16px; gap: 24px; }
   .landing h1 { font-size: 28px; }
   .landing-card { padding: 18px; }
   .topbar { padding: 0 10px; gap: 6px; }
-  .board-name { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
-  .topbar-right { gap: 4px; }
+  .topbar-left { min-width: 0; flex: 1; overflow: hidden; }
+  .board-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+  .topbar-right { gap: 4px; flex-shrink: 0; }
+  .topbar .btn { padding: 0 8px; font-size: 12px; height: 32px; }
   .avatars { display: none; }
   .workspace { grid-template-columns: 1fr; }
   .contextbar { max-width: calc(100vw - 24px); flex-wrap: wrap; justify-content: center; }
