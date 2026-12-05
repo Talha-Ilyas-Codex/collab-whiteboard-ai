@@ -71,7 +71,7 @@ export function Landing({ initialCode = "", onEnter }: Props) {
             maxLength={24}
             autoComplete="nickname"
             autoFocus
-            placeholder="Ayesha"
+            placeholder="Your name"
           />
           <button type="submit" className="btn btn-primary btn-wide">Create a new board</button>
         </form>
@@ -128,7 +128,7 @@ export function Landing({ initialCode = "", onEnter }: Props) {
           <div className="art-note n4">Track drop-off per step</div>
           <svg className="art-arrow" viewBox="0 0 120 60"><path d="M4 8C50 8 70 52 112 50" fill="none" stroke="#1A2133" strokeWidth="2.5" strokeLinecap="round" /><polygon points="112,50 100,42 100,57" fill="#1A2133" /></svg>
           <div className="art-cursor c1"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M5 3l14 7-6 2-2 6z" fill="#E5484D" stroke="#fff" strokeWidth="1.5" strokeLinejoin="round" /></svg><span style={{ background: "#E5484D" }}>Sam</span></div>
-          <div className="art-cursor c2"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M5 3l14 7-6 2-2 6z" fill="#1F9D6B" stroke="#fff" strokeWidth="1.5" strokeLinejoin="round" /></svg><span style={{ background: "#1F9D6B" }}>Ayesha</span></div>
+          <div className="art-cursor c2"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M5 3l14 7-6 2-2 6z" fill="#1F9D6B" stroke="#fff" strokeWidth="1.5" strokeLinejoin="round" /></svg><span style={{ background: "#1F9D6B" }}>Alex</span></div>
         </div>
       </section>
     </main>
