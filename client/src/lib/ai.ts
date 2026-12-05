@@ -1,6 +1,6 @@
 import type { AiBoard } from "./serialize";
 
-const API = import.meta.env.VITE_API_URL ?? "";
+const API = (import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "");
 
 export type AiMode = "cluster" | "flowchart" | "plan";
 
@@ -16,9 +16,9 @@ export interface PlanResult {
 }
 
 export type AiResponse =
-  | { source: "claude" | "demo"; mode: "cluster"; result: ClusterResult }
-  | { source: "claude" | "demo"; mode: "flowchart"; result: FlowResult }
-  | { source: "claude" | "demo"; mode: "plan"; result: PlanResult };
+  | { source: "groq" | "demo"; mode: "cluster"; result: ClusterResult }
+  | { source: "groq" | "demo"; mode: "flowchart"; result: FlowResult }
+  | { source: "groq" | "demo"; mode: "plan"; result: PlanResult };
 
 export async function runAi(mode: AiMode, board: AiBoard, instructions: string, signal?: AbortSignal): Promise<AiResponse> {
   let res: Response;
@@ -30,10 +30,19 @@ export async function runAi(mode: AiMode, board: AiBoard, instructions: string, 
       signal,
     });
   } catch {
-    throw new Error("Could not reach the server. Is it running on port 4000?");
+    throw new Error("Could not reach the AI API. Check that the Vercel API function is deployed.");
   }
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || "The AI request failed.");
+  const data = await res.json().catch(() => null);
+  if (!data || typeof data !== "object") {
+    throw new Error("The AI API did not return JSON. Deploy the Vercel API route and check its function logs.");
+  }
+  if (!res.ok) {
+    const message = "error" in data && typeof data.error === "string" ? data.error : "The AI request failed.";
+    throw new Error(message);
+  }
+  if (!("mode" in data) || !("result" in data)) {
+    throw new Error("The AI API route is missing or misconfigured. Redeploy the latest GitHub commit to Vercel.");
+  }
   return data as AiResponse;
 }
 

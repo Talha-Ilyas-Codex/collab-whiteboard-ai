@@ -1,4 +1,4 @@
-// Offline "demo mode": simple heuristics used when no ANTHROPIC_API_KEY is set,
+// Offline "demo mode": simple heuristics used when no GROQ_API_KEY is set,
 // so the whole app still works end to end without an API key.
 
 const STOP = new Set(

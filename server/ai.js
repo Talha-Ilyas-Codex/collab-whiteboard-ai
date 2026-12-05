@@ -201,7 +201,12 @@ aiRouter.post("/ai", limiter(15), async (req, res) => {
   } catch (err) {
     console.error("[ai]", err?.message || err);
     const status = err?.status === 429 ? 429 : 502;
-    res.status(status).json({ error: err?.status === 429 ? "Groq is rate limited. Try again shortly." : "The AI request failed. Try again." });
+    const error = err?.status === 429
+      ? "Groq is rate limited. Try again shortly."
+      : err?.status === 401 || err?.status === 403
+        ? "Groq rejected the API key. Check GROQ_API_KEY in your Vercel or server environment variables."
+        : "The AI provider failed. Check the Vercel function or server logs.";
+    res.status(status).json({ error });
   }
 });
 

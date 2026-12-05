@@ -116,8 +116,8 @@ export function AiPanel({ board, selection, onApplied }: Props) {
           : !health.ok
             ? "Server not reachable. Start it with npm run dev."
             : health.aiConfigured
-              ? "Connected to Claude."
-              : "Demo mode: simple built-in rules are used. Add ANTHROPIC_API_KEY to server/.env to use Claude."}
+              ? "Connected to Groq."
+              : "Demo mode: simple built-in rules are used. Add GROQ_API_KEY to the server environment to enable AI."}
       </p>
     </aside>
   );

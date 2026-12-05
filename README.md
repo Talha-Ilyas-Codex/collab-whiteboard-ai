@@ -1,8 +1,8 @@
 # Inkboard
 
-A real-time collaborative whiteboard with AI cleanup. People sketch and add sticky notes together live, and Claude turns a messy board into clusters, a flowchart, or a project plan.
+A real-time collaborative whiteboard with AI cleanup. People sketch and add sticky notes together live, and Groq turns a messy board into clusters, a flowchart, or a project plan.
 
-**Stack:** React + Vite + TypeScript, Yjs (CRDT) over WebSockets, Node + Express, Claude API.
+**Stack:** React + Vite + TypeScript, Yjs (CRDT) over WebSockets, Node + Express, Groq API.
 
 ## Run it
 
@@ -10,20 +10,20 @@ Requires Node 18 or newer.
 
 ```bash
 npm install
-cp .env.example server/.env     # optional: add ANTHROPIC_API_KEY
+cp .env.example server/.env     # optional: add GROQ_API_KEY
 npm run dev
 ```
 
 Open http://localhost:5173, enter a name, create a board, then open the share link in a second browser window.
 
-Without an API key the AI buttons still work in **demo mode** (simple built-in rules). Add `ANTHROPIC_API_KEY` to `server/.env` to use Claude. The key stays on the server.
+Without an API key the AI buttons still work in **demo mode** (simple built-in rules). Add `GROQ_API_KEY` to `server/.env` to enable Groq. The key stays on the server.
 
 ## Using the board
 
 | Action | How |
 | --- | --- |
 | Add a sticky note | Press N and click, or double-click empty canvas |
-| Autocomplete | While typing, press Tab to accept the gray suggestion (words from your board, plus Claude phrase suggestions when a key is set) |
+| Autocomplete | While typing, press Tab to accept the gray suggestion (words from your board, plus Groq phrase suggestions when a key is set) |
 | Draw / shapes / arrows | P, R, O, A. Arrows snap to shapes and follow them when moved |
 | Pan / zoom | Space + drag or H tool; Ctrl/Cmd + scroll to zoom; trackpad scroll pans |
 | Select | V, click, shift-click, or drag a box. Ctrl+A selects all |
@@ -36,7 +36,7 @@ Without an API key the AI buttons still work in **demo mode** (simple built-in r
 
 ```
 client/src/lib/board.ts      Yjs document, presence, undo manager
-client/src/lib/serialize.ts  board -> compact JSON for Claude
+client/src/lib/serialize.ts  board -> compact JSON for Groq
 client/src/lib/apply.ts      turns AI results into frames, shapes, arrows
 client/src/components/       Canvas, toolbar, top bar, text editor, AI panel
 server/index.js              Express + Yjs WebSocket server + file persistence
@@ -77,5 +77,6 @@ git push origin main --tags
 
 ## Deploying
 
-- Build the client with `npm run build` (output in `client/dist`) and host it on any static host. Set `VITE_API_URL` and `VITE_WS_URL` at build time to your server's URL (`https://...` and `wss://...`).
-- Run the server (`npm start -w server`) on a host that supports WebSockets and a persistent disk (Render, Railway, Fly.io). Set `CLIENT_ORIGIN` to your client URL, `ANTHROPIC_API_KEY`, and optionally `DATA_DIR`.
+- Vercel builds the client from the repository root using `vercel.json`. AI and `/api/health` are served by `api/[...route].js`, so set `GROQ_API_KEY` in the Vercel project environment variables (Production, and Preview if needed). Leave `VITE_API_URL` unset to call these same-domain routes. Never expose `GROQ_API_KEY` in a `VITE_` variable.
+- The Node server must still run separately on a host that supports persistent WebSockets (for example, Render, Railway, or Fly.io); Vercel functions do not provide the persistent Yjs WebSocket connection used by the board. Set `VITE_WS_URL` to that server's secure WebSocket URL (`wss://...`) in Vercel and redeploy. Set `CLIENT_ORIGIN` to your Vercel site origin on the WebSocket server. `VITE_API_URL` can optionally point to this server instead if you prefer to serve AI from it. Set `DATA_DIR` on the server host if you want board persistence.
+- For local development, the client proxies `/api` to port 4000 and the board connects to the WebSocket server on port 4000. If the server uses another port, update the Vite proxy or configure `VITE_API_URL` and `VITE_WS_URL` accordingly.

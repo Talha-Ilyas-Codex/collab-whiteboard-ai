@@ -21,7 +21,7 @@ const NODE_TYPES = new Set(["sticky", "text", "rect", "ellipse", "diamond", "fra
 export const MIN_NOTES = 2;
 const MAX_NODES = 200;
 
-/** Turns the live board into the compact JSON that is sent to Claude. Pen strokes are left out. */
+/** Turns the live board into the compact JSON that is sent to Groq. Pen strokes are left out. */
 export function serializeBoard(items: Item[], scope?: Set<string>): AiBoard {
   const inScope = (i: Item) => !scope || scope.size === 0 || scope.has(i.id);
   const nodes: AiNode[] = items
